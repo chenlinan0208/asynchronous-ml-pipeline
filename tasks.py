@@ -3,7 +3,7 @@ from transformers import pipeline
 from database import SessionLocal
 from models import NewsArticle
 
-celery_app = Celery("tasks", broker="redis://localhost:6379/0", backend="redis://localhost:6379/0")
+celery_app = Celery("tasks", broker="redis://redis:6379/0", backend="redis://redis:6379/0")
 
 print("Loading NLP Sentiment Model...")
 nlp_model = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")

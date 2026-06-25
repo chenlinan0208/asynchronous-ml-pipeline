@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # 1. Database Infrastructure Component
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # 2. Frontend Gateway Web Server Component
+  web:
+    build: .
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+
+  # 3. Asynchronous Deep Learning Engine Component
+  celery_worker:
+    build: .
+    # Uses our verified single-thread pool layout to prevent Mac OS kernel blocks
+    command: celery -A tasks.celery_app worker --loglevel=info --pool=solo
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
