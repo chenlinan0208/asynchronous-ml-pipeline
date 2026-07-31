@@ -3,3 +3,6 @@ __pycache__/
 *.db
 .pytest_cache/
 .git/
+simulator.py
+live_feed.py
+live_market.py
