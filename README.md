@@ -18,3 +18,17 @@ An enterprise-grade, asynchronous backend architectural framework engineered to 
 1. Initialize local broker cache service: `brew services start redis`
 2. Spin up Uvicorn ASGI client thread server: `uvicorn main:app --reload`
 3. Launch decoupled Celery background worker threads: `celery -A tasks.celery_app worker --loglevel=info --pool=solo`
+
+## Automated Testing
+Run the full test suite:
+```bash
+pytest test_main.py -v
+```
+
+The test suite covers:
+- **News Ingestion Endpoint**: Validates REST API correctly processes and queues payloads
+- **Input Validation**: Tests for missing/empty parameters, special characters, unicode, and long headlines
+- **Database Persistence**: Verifies ORM layer correctly writes and reads from SQLite
+- **Results Endpoint**: Confirms data retrieval functionality
+- **Data Feed Simulator**: Validates simulator configuration and payload structure
+- **Celery Task Mocking**: Ensures async task queue integration works correctly

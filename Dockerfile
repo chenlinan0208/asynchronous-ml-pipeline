@@ -1,5 +1,5 @@
-# Use a lightweight official Python 3.13 image as our base operating system
-FROM python:3.13-slim
+# Use a lightweight stable official Python 3.12 image as our base operating system
+FROM python:3.12-slim
 
 # Set an isolated directory inside the container for our project files
 WORKDIR /app

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Query
 from sqlalchemy.orm import Session
 from database import engine, Base, SessionLocal
 import models
@@ -16,7 +16,7 @@ def get_db():
         db.close()
 
 @app.post("/news/ingest")
-def ingest_news(ticker: str, headline: str, db: Session = Depends(get_db)):
+def ingest_news(ticker: str = Query(..., min_length=1), headline: str = Query(..., min_length=1), db: Session = Depends(get_db)):
     new_article = models.NewsArticle(ticker=ticker.upper(), headline=headline)
     db.add(new_article)
     db.commit()

@@ -1,9 +1,13 @@
+import os
 from celery import Celery
 from transformers import pipeline
 from database import SessionLocal
 from models import NewsArticle
 
-celery_app = Celery("tasks", broker="redis://redis:6379/0", backend="redis://redis:6379/0")
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0") 
+celery_app = Celery("tasks", broker=REDIS_URL, backend=REDIS_URL)
+
 
 print("Loading NLP Sentiment Model...")
 nlp_model = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")

@@ -1,46 +1,61 @@
-# simulator.py
 import time
-import random
 import requests
 
-API_URL = "http://localhost:8000/news/ingest"
+# 💡 Your working 20-character Finnhub developer key token
+FINNHUB_TOKEN = "d93e81hr01qgqnuacgkg"
 
-# A comprehensive array of real-world mock market headline streams
-MOCK_FEED = [
-    {"ticker": "AAPL", "headline": "Apple announces groundbreaking micro-LED displays for next-gen consumer devices."},
-    {"ticker": "TSLA", "headline": "Tesla vehicle deliveries drop 8% over quarterly estimates due to supply chain constraints."},
-    {"ticker": "NVDA", "headline": "NVIDIA unveils custom enterprise-grade Blackwell architecture AI infrastructure cluster."},
-    {"ticker": "MSFT", "headline": "Microsoft integrates advanced semantic reasoning agents into core enterprise cloud suites."},
-    {"ticker": "AMZN", "headline": "Amazon fulfillment operations compromised following localized data center system blackout."},
-    {"ticker": "GOOGL", "headline": "Alphabet faces structural antitrust pressures from regulatory commissions regarding ad-tech operations."},
-    {"ticker": "NFLX", "headline": "Netflix global subscriber metrics spike past record high following viral live-stream broadcast event."}
-]
+INGEST_URL = "http://localhost:8000/news/ingest"
 
-def run_live_market_simulator():
-    print("🚀 Initializing Real-Time Financial Ingestion Stream Simulator...")
-    print("Press Ctrl+C to terminate the streaming simulation feed.\n" + "="*60)
+# 💡 The exact fixed URL with the full API folder pathways restored
+NEWS_API_URL = f"https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2024-01-01&to=2024-12-31&token={FINNHUB_TOKEN}"
+
+# Production gateway header to match browser layouts
+HTTP_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+}
+
+def run_real_world_market_stream():
+    print("🚀 Connecting Live Financial News Network Streaming Faucet...")
+    print("Fetching live global headlines via Finnhub Developer Pipeline API...\n" + "="*70)
     
-    stream_count = 0
+    processed_headlines = set()
+    
     while True:
-        # Randomly select a financial market event payload
-        payload = random.choice(MOCK_FEED)
-        stream_count += 1
-        
         try:
-            # Inject data into your running FastAPI system via HTTP POST request
-            response = requests.post(API_URL, params=payload)
+            # Send the request with browser-identity headers and block automated redirects
+            api_response = requests.get(NEWS_API_URL, headers=HTTP_HEADERS, allow_redirects=False, timeout=5.0)
             
-            if response.status_code == 200:
-                print(f"[STREAM #{stream_count}] Successfully ingested event -> {payload['ticker']}: '{payload['headline'][:40]}...' | Status: Queued")
-            else:
-                print(f"❌ Ingestion pipeline rejected streaming event: Status {response.status_code}")
+            if api_response.status_code == 200:
+                live_articles = api_response.json()
                 
-        except requests.exceptions.ConnectionError:
-            print("❌ Connection Error: Is your Uvicorn Web Server running on port 8000?")
-            break
+                for article in live_articles[:5]:
+                    headline_text = article.get("headline", "")
+                    related_ticker = article.get("related", "")
+                    
+                    if not related_ticker or len(related_ticker) > 5:
+                        related_ticker = "SPY"
+                    
+                    if headline_text and headline_text not in processed_headlines:
+                        processed_headlines.add(headline_text)
+                        
+                        payload = {"ticker": related_ticker, "headline": headline_text}
+                        backend_response = requests.post(INGEST_URL, params=payload, timeout=2.0)
+                        
+                        if backend_response.status_code == 200:
+                            print(f"✅ Ingested Live Stream -> [{payload['ticker']}]: '{payload['headline'][:50]}...'")
+                        
+            elif api_response.status_code in [301, 302]:
+                print("⚠️ Network Block: Finnhub security shield redirected the request. Tweaking connection protocol...")
+                time.sleep(10)
+                
+            elif api_response.status_code == 429:
+                print("⚠️ Rate Limit Triggered. Cooling down...")
+                time.sleep(30)
+                
+        except Exception as e:
+            print(f"❌ Pipeline Ingestion Drop Warning: {str(e)}")
             
-        # Wait a random duration between 1 to 4 seconds before spitting out the next headline
-        time.sleep(random.uniform(1.0, 4.0))
+        time.sleep(10.0)
 
 if __name__ == "__main__":
-    run_live_market_simulator()
+    run_real_world_market_stream()
