@@ -14,10 +14,28 @@ An enterprise-grade, asynchronous backend architectural framework engineered to 
 - **Database Engine**: SQLAlchemy, SQLite 3
 - **Machine Learning Core**: PyTorch, Hugging Face Transformers (DistilBERT)
 
-## Live System Initialization Instructions
-1. Initialize local broker cache service: `brew services start redis`
-2. Spin up Uvicorn ASGI client thread server: `uvicorn main:app --reload`
-3. Launch decoupled Celery background worker threads: `celery -A tasks.celery_app worker --loglevel=info --pool=solo`
+## 🚀 Production Deployment & Orchestration
+
+Because this platform is fully containerized across a 4-service microservice topology, you do not need to install dependencies, databases, or language runtimes natively on your machine. 
+
+Ensure Docker Desktop is running, then execute this single command to clean-start and orchestrate the entire network infrastructure cluster:
+
+```bash
+docker compose down --volumes && docker compose up --build
+```
+
+This single command automatically compiles, links, and builds:
+1. **Redis message broker** running natively on port `6379`.
+2. **FastAPI REST gateway server** accepting payloads on port `8000`.
+3. **Celery Asynchronous AI background worker** warming up Hugging Face model weights.
+4. **Streamlit analytics dashboard user interface** running cleanly on port `8501`.
+
+To feed real-world data assets straight into the live running container layers, open a separate terminal pane tab, activate your virtual environment space, and launch your ingestion simulation engine faucet:
+```bash
+source venv/bin/activate
+python simulator.py
+```
+Open your web browser and navigate directly to your live indicator terminal window layout on: 👉 `http://localhost:8501`
 
 ## Automated Testing
 Run the full test suite:
